@@ -1,0 +1,54 @@
+name: Check Dota 2 Matches (24/7)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ hashFiles('requirements.txt') }}
+
+      - name: Install Playwright Chromium
+        run: playwright install chromium --with-deps
+
+      - name: Restore bot state & hero/item assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            state.json
+            assets
+          key: d2tb-state-${{ github.run_id }}
+          restore-keys: |
+            d2tb-state-
+
+      - name: Run match check
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TARGET_PLAYER_ID: ${{ secrets.TARGET_PLAYER_ID }}
+          TOURNAMENT_FILTERS: ${{ secrets.TOURNAMENT_FILTERS }}
+          TEAM_FILTERS: ${{ secrets.TEAM_FILTERS }}
+        run: python -m d2_tb.oneshot

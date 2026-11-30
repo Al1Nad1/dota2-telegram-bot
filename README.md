@@ -132,6 +132,23 @@ docker compose up -d --build
 
 ---
 
+## Free 24/7 Hosting via GitHub Actions (No Server / No Credit Card)
+
+This repo includes [`.github/workflows/check_matches.yml`](.github/workflows/check_matches.yml), which checks for finished Tier 1 & personal matches every **5 minutes** for free on GitHub's runners:
+
+1. Fork or clone this repository to your GitHub account.
+2. Go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `TELEGRAM_BOT_TOKEN` — Your bot token from [@BotFather](https://t.me/BotFather)
+   - `TELEGRAM_CHAT_ID` — Your Telegram chat/user ID (get it from [@userinfobot](https://t.me/userinfobot))
+   - `TARGET_PLAYER_ID` *(optional)* — Your Dota 2 Friend ID / Steam32 ID
+   - `TEAM_FILTERS` *(optional)* — Comma-separated team names (e.g. `Liquid,Spirit`)
+   - `TOURNAMENT_FILTERS` *(optional)* — Comma-separated tournament names (e.g. `BLAST,DreamLeague`)
+3. Go to the **Actions** tab, enable workflows, and click **Run workflow** to test immediately.
+
+*(You can migrate to Docker/VPS anytime later by disabling the workflow and running `docker compose up -d --build`.)*
+
+---
+
 ## Local Python Setup (Without Docker)
 
 ```bash
