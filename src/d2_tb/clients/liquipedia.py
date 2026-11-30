@@ -1,27 +1,27 @@
-import aiohttp
 import re
 import time
 from html import unescape
 from typing import List, Dict
-from config import logger
+import aiohttp
+from d2_tb.config import logger
 
 
 class LiquipediaClient:
     """Fetches active/upcoming/recent Tier 1 tournaments from Liquipedia MediaWiki API."""
 
     API_URL = "https://liquipedia.net/dota2/api.php"
-    CACHE_TTL_SECONDS = 1800  # 30 minutes to respect Liquipedia rate limits
+    CACHE_TTL_SECONDS = 1800
 
     def __init__(self):
         self.headers = {
-            "User-Agent": "D2-TB-TelegramBot/1.0 (https://github.com/d2-tb; personal-use)",
+            "User-Agent": "D2-TB-TelegramBot/2.0 (https://github.com/Al1Nad1/dota2-telegram-bot)",
             "Accept-Encoding": "gzip",
         }
         self._cache: List[Dict[str, str]] = []
         self._cache_time: float = 0.0
 
     async def get_tier1_tournaments(self, force_refresh: bool = False) -> List[Dict[str, str]]:
-        """Returns a list of Tier 1 tournament dicts: {'name': ..., 'title': ..., 'href': ...}."""
+        """Returns Tier 1 tournament dicts: {'name': ..., 'title': ..., 'href': ...}."""
         now = time.time()
         if not force_refresh and self._cache and (now - self._cache_time) < self.CACHE_TTL_SECONDS:
             return self._cache
@@ -64,7 +64,6 @@ class LiquipediaClient:
         results: List[Dict[str, str]] = []
         seen = set()
 
-        # Primary: Portal:Tournaments table2 rows marked explicitly as Tier 1 Tournaments
         portal_pattern = re.compile(
             r'<a[^>]+title="Tier 1 Tournaments"[^>]*>Tier 1</a>\s*</td>\s*'
             r'<td[^>]+data-sort-value="([^"]+)"[^>]*>.*?'
@@ -80,7 +79,6 @@ class LiquipediaClient:
                 seen.add(key)
                 results.append({"name": name, "title": unescape(title).strip(), "href": href})
 
-        # Fallback: Tier_1_Tournaments page format
         if not results:
             t1_pattern = re.compile(
                 r'<div[^>]*class="[^"]*(?:Tournament|gridCell)[^"]*"[^>]*>.*?'

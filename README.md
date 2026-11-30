@@ -27,6 +27,37 @@ flowchart LR
     ST <--> PER
 ```
 
+### Project Structure
+
+```text
+dota2-telegram-bot/
+├── src/d2_tb/
+│   ├── main.py                  # Application bootstrap & wiring
+│   ├── config.py                # Environment & path configuration
+│   ├── bot/
+│   │   ├── handlers.py          # Telegram command handlers & captions
+│   │   └── jobs.py              # 60s background polling jobs
+│   ├── clients/
+│   │   ├── liquipedia.py        # Liquipedia Tier 1 tournament API client
+│   │   └── opendota.py          # OpenDota API client (pro & personal)
+│   ├── rendering/
+│   │   ├── assets.py            # Hero & item asset downloader/cache
+│   │   ├── scorecard.py         # Persistent-browser Playwright renderer
+│   │   └── templates/
+│   │       └── scorecard.html   # Broadcast-style HUD HTML/CSS template
+│   └── storage/
+│       └── state.py             # Persistent JSON state manager
+├── tests/
+│   └── test_core.py             # Unit tests
+├── docs/
+│   └── preview.png              # Scorecard preview image
+├── bot.py                       # Root convenience entrypoint
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml
+└── requirements.txt
+```
+
 ---
 
 ## Features

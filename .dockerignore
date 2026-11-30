@@ -5,3 +5,4 @@ __pycache__/
 .env
 state.json
 templates/_render_tmp.html
+src/d2_tb/rendering/templates/_render_tmp.html

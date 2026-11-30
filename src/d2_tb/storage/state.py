@@ -1,16 +1,16 @@
 import json
 import os
-from typing import Dict, Any, List, Set
+from typing import Dict, Any, List, Optional
+from d2_tb.config import Config
 
-STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 MAX_PROCESSED_HISTORY = 250
 
 
 class StateManager:
     """Persists subscriptions, filters, and processed match IDs to state.json."""
 
-    def __init__(self, path: str = STATE_FILE):
-        self.path = path
+    def __init__(self, path: Optional[str] = None):
+        self.path = str(path or Config.STATE_FILE)
         self.data: Dict[str, Any] = {
             "pro_chat_ids": [],
             "processed_pro_matches": [],
@@ -102,7 +102,7 @@ class StateManager:
     def get_personal_chats(self) -> List[int]:
         return list(self.data.get("personal_chat_ids", []))
 
-    def get_personal_last_match_id(self):
+    def get_personal_last_match_id(self) -> Optional[int]:
         return self.data.get("personal_last_match_id")
 
     def set_personal_last_match_id(self, match_id: int) -> None:
