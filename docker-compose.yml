@@ -1,0 +1,10 @@
+services:
+  d2-tb:
+    build: .
+    container_name: d2-tb-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./state.json:/app/state.json
+      - ./assets:/app/assets

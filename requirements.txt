@@ -1,0 +1,8 @@
+python-telegram-bot[job-queue]>=20.0
+requests
+pillow
+python-dotenv
+pandas
+aiohttp
+playwright
+jinja2

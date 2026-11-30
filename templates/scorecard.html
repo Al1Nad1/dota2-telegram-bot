@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1280px;
+    height: 740px;
+    background: #090b0f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #e5e7eb;
+    overflow: hidden;
+  }
+
+  .frame {
+    width: 1280px;
+    height: 740px;
+    background: radial-gradient(circle at 50% 25%, #1c2029 0%, #0c0e13 75%);
+    border: 4px solid #8c6b2e;
+    box-shadow: inset 0 0 0 2px #3b2d12, inset 0 0 30px rgba(0,0,0,0.85);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* HEADER */
+  .header {
+    height: 70px;
+    background: linear-gradient(180deg, rgba(35,31,24,0.92) 0%, rgba(16,18,22,0.96) 100%);
+    border: 1.5px solid #7c5e27;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: relative;
+  }
+  .team-side {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 440px;
+  }
+  .team-side.dire {
+    justify-content: flex-end;
+  }
+  .score {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    min-width: 54px;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  }
+  .score.radiant { color: #34d399; }
+  .score.dire { color: #f87171; }
+  .team-logo {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.35);
+    padding: 2px;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .team-name {
+    font-size: 23px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 310px;
+  }
+  .team-name.radiant { color: #4ade80; }
+  .team-name.dire { color: #f87171; }
+
+  .match-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 280px;
+  }
+  .league-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: #fbbf24;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 1px 10px;
+    border-radius: 10px;
+    margin-bottom: 2px;
+    max-width: 290px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .duration {
+    font-size: 24px;
+    font-weight: 800;
+    color: #f9fafb;
+    line-height: 1.05;
+  }
+  .match-id {
+    font-size: 11px;
+    color: #9ca3af;
+    letter-spacing: 0.8px;
+  }
+
+  .victory-stamp {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) rotate(-12deg);
+    padding: 3px 10px;
+    border: 2px solid #d4af37;
+    background: rgba(15, 18, 22, 0.92);
+    color: #fde047;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    border-radius: 3px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.7);
+  }
+  .victory-stamp.radiant-win { left: 425px; }
+  .victory-stamp.dire-win { right: 425px; transform: translateY(-50%) rotate(12deg); }
+
+  /* PLAYERS ROW */
+  .players-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 266px;
+  }
+  .team-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+    min-width: 0;
+  }
+  .player-card {
+    background: linear-gradient(180deg, #171b22 0%, #0f1217 100%);
+    border: 1.5px solid #2b4c39;
+    border-radius: 4px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .player-card.dire {
+    border-color: #5b2828;
+  }
+  .player-card.highlighted {
+    border: 2px solid #fbbf24;
+    box-shadow: inset 0 0 14px rgba(251, 191, 36, 0.28);
+  }
+  .p-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .p-lvl {
+    background: #272c36;
+    color: #fbbf24;
+    border: 1px solid #6b5424;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .p-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f3f4f6;
+  }
+  .p-hero {
+    width: 100%;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 3px;
+    border: 1px solid #374151;
+  }
+  .p-econ {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.4);
+    padding: 3px 4px;
+    border-radius: 3px;
+    margin: 3px 0;
+  }
+  .p-nw {
+    color: #fbbf24;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .p-lh {
+    color: #cbd5e1;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .p-rates {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9ca3af;
+    padding: 0 2px 2px;
+  }
+  .p-rates span b { color: #e5e7eb; }
+
+  .items-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .item-slot {
+    width: 100%;
+    height: 26px;
+    background: #0a0c10;
+    border: 1px solid #262b34;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .item-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .item-extras {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+    padding: 0 2px;
+  }
+  .neutral-slot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid #7c5e27;
+    background: #0a0c10;
+    overflow: hidden;
+  }
+  .neutral-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .aghs-badges {
+    display: flex;
+    gap: 3px;
+  }
+  .badge {
+    font-size: 8px;
+    font-weight: 800;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background: #1e293b;
+    color: #475569;
+    border: 1px solid #334155;
+  }
+  .badge.active-scepter { background: #1d4ed8; color: #dbeafe; border-color: #60a5fa; }
+  .badge.active-shard { background: #0f766e; color: #ccfbf1; border-color: #2dd4bf; }
+
+  /* BOTTOM 3-COLUMN SECTION */
+  .bottom-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 440px 260px 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .panel {
+    background: linear-gradient(180deg, #141820 0%, #0d1015 100%);
+    border: 1.5px solid #7c5e27;
+    border-radius: 4px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-title {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #d4af37;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(212,175,55,0.28);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  /* LEFT: TOWER DMG + MINIMAP */
+  .tower-section {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 74px 1fr 74px;
+    gap: 8px;
+    align-items: center;
+  }
+  .dmg-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .dmg-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid #262b34;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .dmg-item img {
+    width: 100%;
+    height: 36px;
+    object-fit: cover;
+  }
+  .dmg-val {
+    font-size: 11px;
+    font-weight: 800;
+    color: #f3f4f6;
+    padding: 1px 0;
+  }
+  .minimap-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #141d17;
+    border: 2px solid #59441d;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .minimap-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* CENTER: DRAFT (PICKS & BANS) */
+  .draft-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .picks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pick-row {
+    display: grid;
+    grid-template-columns: 1fr 24px 24px 1fr;
+    align-items: center;
+    gap: 4px;
+  }
+  .pick-hero {
+    height: 38px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #374151;
+    background: #0a0c10;
+  }
+  .pick-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pick-num {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e222b;
+    border: 1px solid #6b5424;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fbbf24;
+  }
+  .bans-box {
+    border-top: 1px solid rgba(212,175,55,0.25);
+    padding-top: 5px;
+  }
+  .bans-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .bans-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .ban-slot {
+    height: 22px;
+    position: relative;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid #5b2828;
+    filter: grayscale(65%);
+  }
+  .ban-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .ban-slot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top right, transparent 44%, rgba(239,68,68,0.85) 48%, rgba(239,68,68,0.85) 52%, transparent 56%);
+  }
+
+  /* RIGHT: TOTAL GOLD + HERO DAMAGE + KDA */
+  .gold-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .gold-num {
+    font-size: 13px;
+    font-weight: 800;
+    min-width: 48px;
+  }
+  .gold-num.rad { color: #4ade80; text-align: right; }
+  .gold-num.dire { color: #f87171; text-align: left; }
+  .gold-track {
+    flex: 1;
+    height: 12px;
+    background: #7f1d1d;
+    border: 1px solid #7c5e27;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+  }
+  .gold-fill-rad {
+    height: 100%;
+    background: linear-gradient(90deg, #16a34a, #4ade80);
+  }
+
+  .kda-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .kda-grid-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 74px;
+    gap: 8px;
+    align-items: center;
+  }
+  .kda-header {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .kda-header .rad { color: #4ade80; }
+  .kda-header .dire { color: #f87171; }
+  .kda-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    text-align: center;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 3px;
+    height: 100%;
+  }
+  .k-val { color: #86efac; }
+  .d-val { color: #fca5a5; }
+  .a-val { color: #e5e7eb; }
+  .kda-divider {
+    border-right: 1px solid rgba(212,175,55,0.35);
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <!-- TOP HEADER -->
+  <div class="header">
+    <div class="team-side radiant">
+      <div class="score radiant">{{ radiant_score }}</div>
+      {% if radiant_logo %}<img class="team-logo" src="{{ radiant_logo }}" onerror="this.style.display='none'"/>{% endif %}
+      <div class="team-name radiant">{{ radiant_name }}</div>
+    </div>
+
+    <div class="match-center">
+      <div class="league-badge">{{ league_name }}</div>
+      <div class="duration">{{ duration_str }}</div>
+      <div class="match-id">MATCH {{ match_id }}</div>
+    </div>
+
+    <div class="victory-stamp {{ 'radiant-win' if radiant_win else 'dire-win' }}">VICTORY</div>
+
+    <div class="team-side dire">
+      <div class="team-name dire">{{ dire_name }}</div>
+      {% if dire_logo %}<img class="team-logo" src="{{ dire_logo }}" onerror="this.style.display='none'"/>{% endif %}
+      <div class="score dire">{{ dire_score }}</div>
+    </div>
+  </div>
+
+  <!-- 10 PLAYER CARDS -->
+  <div class="players-row">
+    <div class="team-cards">
+      {% for p in radiant_players %}
+      <div class="player-card radiant {{ 'highlighted' if p.highlighted else '' }}">
+        <div>
+          <div class="p-top">
+            <span class="p-lvl">{{ p.level }}</span>
+            <span class="p-name">{{ p.name }}</span>
+          </div>
+          <img class="p-hero" src="{{ p.hero_img }}" />
+          <div class="p-econ">
+            <span class="p-nw">🪙 {{ p.net_worth }}</span>
+            <span class="p-lh">{{ p.lh }}/{{ p.dn }}</span>
+          </div>
+          <div class="p-rates">
+            <span>GPM <b>{{ p.gpm }}</b></span>
+            <span>XPM <b>{{ p.xpm }}</b></span>
+          </div>
+        </div>
+        <div class="items-wrap">
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
+          </div>
+          <div class="item-extras">
+            <div class="neutral-slot">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
+            <div class="aghs-badges">
+              <span class="badge {{ 'active-scepter' if p.scepter else '' }}">SCEPTER</span>
+              <span class="badge {{ 'active-shard' if p.shard else '' }}">SHARD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="team-cards">
+      {% for p in dire_players %}
+      <div class="player-card dire {{ 'highlighted' if p.highlighted else '' }}">
+        <div>
+          <div class="p-top">
+            <span class="p-lvl">{{ p.level }}</span>
+            <span class="p-name">{{ p.name }}</span>
+          </div>
+          <img class="p-hero" src="{{ p.hero_img }}" />
+          <div class="p-econ">
+            <span class="p-nw">🪙 {{ p.net_worth }}</span>
+            <span class="p-lh">{{ p.lh }}/{{ p.dn }}</span>
+          </div>
+          <div class="p-rates">
+            <span>GPM <b>{{ p.gpm }}</b></span>
+            <span>XPM <b>{{ p.xpm }}</b></span>
+          </div>
+        </div>
+        <div class="items-wrap">
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
+          </div>
+          <div class="item-extras">
+            <div class="neutral-slot">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
+            <div class="aghs-badges">
+              <span class="badge {{ 'active-scepter' if p.scepter else '' }}">SCEPTER</span>
+              <span class="badge {{ 'active-shard' if p.shard else '' }}">SHARD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- BOTTOM 3 PANELS -->
+  <div class="bottom-row">
+    <!-- LEFT: TOWER DAMAGE + MINIMAP -->
+    <div class="panel">
+      <div class="panel-title">Tower Damage &amp; Map State</div>
+      <div class="tower-section">
+        <div class="dmg-col">
+          {% for p in radiant_by_tower %}
+          <div class="dmg-item">
+            <img src="{{ p.hero_img }}" />
+            <div class="dmg-val">{{ p.tower_dmg }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="minimap-box">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <!-- Terrain -->
+            <rect width="200" height="200" fill="#131c16" />
+            <polygon points="0,0 200,0 200,200" fill="#1c1515" opacity="0.75" />
+            <!-- River -->
+            <path d="M 10,10 Q 95,100 190,190" stroke="#1e3a4c" stroke-width="14" fill="none" opacity="0.7" />
+            <!-- Lanes -->
+            <polyline points="20,175 20,22 175,22" stroke="#2c332c" stroke-width="6" fill="none" />
+            <line x1="25" y1="175" x2="175" y2="25" stroke="#2c332c" stroke-width="6" />
+            <polyline points="25,180 180,180 180,25" stroke="#2c332c" stroke-width="6" fill="none" />
+            <!-- Bases -->
+            <polygon points="0,145 55,200 0,200" fill="#152c1e" />
+            <polygon points="145,0 200,0 200,55" fill="#2d1717" />
+            <!-- Ancients -->
+            <rect x="14" y="172" width="14" height="14" rx="2" fill="{{ '#4ade80' if radiant_win else '#374151' }}" stroke="#111" stroke-width="1.5"/>
+            <rect x="172" y="14" width="14" height="14" rx="2" fill="{{ '#f87171' if not radiant_win else '#374151' }}" stroke="#111" stroke-width="1.5"/>
+            <!-- Towers & Barracks -->
+            {% for b in buildings %}
+            {% if b.kind == 'tower' %}
+              <circle cx="{{ b.x }}" cy="{{ b.y }}" r="4.5" fill="{{ b.color }}" stroke="#000" stroke-width="1" />
+            {% else %}
+              <rect x="{{ b.x - 3 }}" y="{{ b.y - 3 }}" width="6" height="6" fill="{{ b.color }}" stroke="#000" stroke-width="1" />
+            {% endif %}
+            {% endfor %}
+          </svg>
+        </div>
+
+        <div class="dmg-col">
+          {% for p in dire_by_tower %}
+          <div class="dmg-item">
+            <img src="{{ p.hero_img }}" />
+            <div class="dmg-val">{{ p.tower_dmg }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: PICKS & BANS -->
+    <div class="panel">
+      <div class="panel-title">Picks &amp; Bans</div>
+      <div class="draft-body">
+        <div class="picks-list">
+          {% for row in pick_rows %}
+          <div class="pick-row">
+            <div class="pick-hero">{% if row.rad_img %}<img src="{{ row.rad_img }}" />{% endif %}</div>
+            <div class="pick-num">{{ row.rad_order }}</div>
+            <div class="pick-num">{{ row.dire_order }}</div>
+            <div class="pick-hero">{% if row.dire_img %}<img src="{{ row.dire_img }}" />{% endif %}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if bans %}
+        <div class="bans-box">
+          <div class="bans-label">BANS ({{ bans|length }})</div>
+          <div class="bans-grid">
+            {% for b in bans %}
+            <div class="ban-slot"><img src="{{ b.img }}" /></div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT: TOTAL GOLD + HERO DAMAGE + K/D/A -->
+    <div class="panel">
+      <div class="panel-title">Total Gold &bull; Hero Damage &bull; K/D/A</div>
+      <div class="gold-bar-wrap">
+        <div class="gold-num rad">{{ radiant_gold_k }}K</div>
+        <div class="gold-track">
+          <div class="gold-fill-rad" style="width: {{ radiant_gold_pct }}%;"></div>
+        </div>
+        <div class="gold-num dire">{{ dire_gold_k }}K</div>
+      </div>
+
+      <div class="kda-section">
+        <div class="kda-grid-row">
+          <div style="font-size:9px;font-weight:700;color:#9ca3af;text-align:center;">DMG</div>
+          <div class="kda-header">
+            <span class="rad">K</span><span class="rad">D</span><span class="rad kda-divider">A</span>
+            <span class="dire">K</span><span class="dire">D</span><span class="dire">A</span>
+          </div>
+          <div style="font-size:9px;font-weight:700;color:#9ca3af;text-align:center;">DMG</div>
+        </div>
+        {% for i in range(5) %}
+        {% set rp = radiant_by_dmg[i] %}
+        {% set dp = dire_by_dmg[i] %}
+        <div class="kda-grid-row" style="flex: 1;">
+          <div class="dmg-item" style="height: 100%; justify-content: space-between;">
+            <img src="{{ rp.hero_img }}" style="height: 32px;" />
+            <div class="dmg-val">{{ rp.hero_dmg }}</div>
+          </div>
+          <div class="kda-row">
+            <span class="k-val">{{ rp.kills }}</span>
+            <span class="d-val">{{ rp.deaths }}</span>
+            <span class="a-val kda-divider">{{ rp.assists }}</span>
+            <span class="k-val">{{ dp.kills }}</span>
+            <span class="d-val">{{ dp.deaths }}</span>
+            <span class="a-val">{{ dp.assists }}</span>
+          </div>
+          <div class="dmg-item" style="height: 100%; justify-content: space-between;">
+            <img src="{{ dp.hero_img }}" style="height: 32px;" />
+            <div class="dmg-val">{{ dp.hero_dmg }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
