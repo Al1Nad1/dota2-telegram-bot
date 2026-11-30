@@ -205,13 +205,15 @@
   }
   .p-nw {
     color: #fbbf24;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
+    white-space: nowrap;
   }
   .p-lh {
     color: #cbd5e1;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 600;
+    white-space: nowrap;
   }
   .p-rates {
     display: flex;
@@ -320,7 +322,7 @@
   .bottom-row {
     flex: 1;
     display: grid;
-    grid-template-columns: 475px 245px 1fr;
+    grid-template-columns: 440px 260px 1fr;
     gap: 10px;
     min-height: 0;
   }
@@ -348,10 +350,9 @@
   .tower-section {
     flex: 1;
     display: grid;
-    grid-template-columns: 66px 1fr 66px;
+    grid-template-columns: 74px 1fr 74px;
     gap: 8px;
     align-items: center;
-    min-height: 0;
   }
   .dmg-col {
     display: flex;
@@ -382,16 +383,12 @@
   }
   .minimap-box {
     width: 100%;
-    max-width: 308px;
-    max-height: 100%;
     aspect-ratio: 1 / 1;
-    margin: 0 auto;
     background: #141d17;
-    border: 2px solid #7c5e27;
-    border-radius: 5px;
+    border: 2px solid #59441d;
+    border-radius: 4px;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.65);
   }
   .minimap-box svg {
     width: 100%;
@@ -593,15 +590,7 @@
           </div>
         </div>
         <div class="items-wrap">
-          <div class="items-grid">
-            {% for it in p['items'] %}
-            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
-            {% endfor %}
-          </div>
           <div class="item-extras">
-            <div class="neutral-wrap">
-              <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
-            </div>
             <div class="aghs-badges">
               <span class="aghs-pill {{ 'active-scepter' if p.scepter else '' }}">
                 <svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.2 1.2 6.8L12 16.8 6.3 20l1.2-6.8L3 9l6-1z"/></svg>
@@ -612,6 +601,14 @@
                 SHARD
               </span>
             </div>
+            <div class="neutral-wrap">
+              <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
+            </div>
+          </div>
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
           </div>
         </div>
       </div>
@@ -637,15 +634,7 @@
           </div>
         </div>
         <div class="items-wrap">
-          <div class="items-grid">
-            {% for it in p['items'] %}
-            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
-            {% endfor %}
-          </div>
           <div class="item-extras">
-            <div class="neutral-wrap">
-              <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
-            </div>
             <div class="aghs-badges">
               <span class="aghs-pill {{ 'active-scepter' if p.scepter else '' }}">
                 <svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4.2 1.2 6.8L12 16.8 6.3 20l1.2-6.8L3 9l6-1z"/></svg>
@@ -656,6 +645,14 @@
                 SHARD
               </span>
             </div>
+            <div class="neutral-wrap">
+              <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
+            </div>
+          </div>
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
           </div>
         </div>
       </div>
