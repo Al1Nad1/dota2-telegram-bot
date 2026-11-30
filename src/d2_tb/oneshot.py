@@ -8,8 +8,8 @@ from d2_tb.rendering.scorecard import ScorecardRenderer
 from d2_tb.storage.state import StateManager
 from d2_tb.bot.handlers import build_pro_caption, build_personal_caption
 
-# Only alert on pro matches that finished within the last 30 minutes
-RECENT_WINDOW_SECONDS = 1800
+# Alert on pro matches finished within the last 40 minutes (covers 30-min cron + buffer)
+RECENT_WINDOW_SECONDS = 2400
 
 
 async def run_oneshot() -> None:
