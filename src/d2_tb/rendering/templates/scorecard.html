@@ -590,6 +590,11 @@
           </div>
         </div>
         <div class="items-wrap">
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
+          </div>
           <div class="item-extras">
             <div class="aghs-badges">
               <span class="aghs-pill {{ 'active-scepter' if p.scepter else '' }}">
@@ -604,11 +609,6 @@
             <div class="neutral-wrap">
               <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
             </div>
-          </div>
-          <div class="items-grid">
-            {% for it in p['items'] %}
-            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
-            {% endfor %}
           </div>
         </div>
       </div>
@@ -634,6 +634,11 @@
           </div>
         </div>
         <div class="items-wrap">
+          <div class="items-grid">
+            {% for it in p['items'] %}
+            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
+            {% endfor %}
+          </div>
           <div class="item-extras">
             <div class="aghs-badges">
               <span class="aghs-pill {{ 'active-scepter' if p.scepter else '' }}">
@@ -648,11 +653,6 @@
             <div class="neutral-wrap">
               <div class="neutral-slot" title="Neutral Item">{% if p.neutral %}<img src="{{ p.neutral }}" />{% endif %}</div>
             </div>
-          </div>
-          <div class="items-grid">
-            {% for it in p['items'] %}
-            <div class="item-slot">{% if it %}<img src="{{ it }}" />{% endif %}</div>
-            {% endfor %}
           </div>
         </div>
       </div>
