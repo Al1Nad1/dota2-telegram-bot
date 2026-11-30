@@ -1,40 +1,66 @@
 # Dota 2 Telegram Match Bot (D2-TB)
 
-A Telegram bot that tracks **Tier 1 Dota 2 tournament matches** (via Liquipedia + OpenDota) and **personal matches**, automatically generating and sending a high-resolution Dota 2 post-match HUD scorecard image after every game.
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
+![Playwright](https://img.shields.io/badge/Renderer-Playwright%20Chromium-2EAD33?logo=playwright&logoColor=white)
+![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?logo=telegram&logoColor=white)
+
+A self-hostable Telegram bot that tracks **Tier 1 Dota 2 tournament matches** (via Liquipedia + OpenDota) and **personal matches**, automatically generating and sending a high-resolution Dota 2 broadcast-style post-match HUD scorecard after every game.
+
+<p align="center">
+  <img src="docs/preview.png" alt="Dota 2 Post-Match Scorecard Preview" width="100%" />
+</p>
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    LP["Liquipedia API<br/>(Tier 1 Tournaments)"] --> PRO["Pro Match Tracker<br/>(60s Poll)"]
+    OD["OpenDota API<br/>(/proMatches & /matches)"] --> PRO
+    OD --> PER["Personal Tracker<br/>(60s Poll)"]
+    PRO --> REN["Scorecard Renderer<br/>(Jinja2 + Playwright)"]
+    PER --> REN
+    REN --> TG["Telegram Bot<br/>(Scorecard PNG + Stats)"]
+    ST[("state.json<br/>Subscriptions & Filters")] <--> PRO
+    ST <--> PER
+```
+
+---
 
 ## Features
 
-- **Tier 1 Pro Tournament Tracker**
-  - Identifies active Tier 1 tournaments from Liquipedia and polls OpenDota every 60 seconds for finished matches.
-  - Supports filtering by **team** or **tournament** name.
-  - Sends a scorecard right after each game in a series finishes.
-- **Personal Match Tracker**
-  - Monitors your `TARGET_PLAYER_ID` every 60 seconds and highlights your player card in gold.
-- **Broadcast-Style Scorecard Image (`1280x740` @ 2x)**
-  - Team logos, scores, tournament/mode badge, match duration, and `VICTORY` stamp.
-  - All 10 players: level, hero portrait, net worth, LH/DN, GPM/XPM, 6 items, neutral item, and Aghanim's Scepter/Shard badges.
-  - Live SVG minimap (remaining/destroyed towers & barracks) + Tower Damage.
-  - Full Captain's Mode **Picks & Bans** draft order.
-  - Total Gold bar, Hero Damage, and aligned K/D/A table.
+| Feature | Details |
+| :--- | :--- |
+| **Tier 1 Pro Tracker** | Pulls active Tier 1 events from Liquipedia and polls OpenDota every **60s** so results arrive right after the Ancient falls. |
+| **Team & Tournament Filters** | Subscribe to all Tier 1 games or filter by specific teams and tournaments. |
+| **Personal Match Tracker** | Tracks your Steam32 `TARGET_PLAYER_ID` every **60s** and highlights your player card in gold. |
+| **Broadcast HUD Scorecard** | `1280x740` @ 2x PNG with team logos, kill scores, duration, 10 player cards (items, neutral, Scepter/Shard, GPM/XPM, net worth, LH/DN), live SVG minimap + Tower Damage, ordered **Picks & Bans**, Total Gold bar, and aligned **Hero Damage + K/D/A**. |
+| **Persistent State** | Stores subscriptions, filters, and processed match IDs in `state.json` so restarts never resend old matches. |
 
 ---
 
 ## Telegram Commands
 
-### Tier 1 Pro Tracker
-- `/pro_start` — Subscribe chat to automatic Tier 1 match alerts
-- `/pro_stop` — Unsubscribe from Tier 1 alerts
-- `/pro_latest` — Fetch and render the latest Tier 1 match immediately
-- `/tournaments` — List current Liquipedia Tier 1 tournaments
-- `/filter_team <name>` — Only track matches with a specific team (e.g. `/filter_team Liquid`)
-- `/filter_tournament <name>` — Only track a specific tournament (e.g. `/filter_tournament BLAST`)
-- `/filters` — Show active filters
-- `/clear_filters` — Reset all filters
+### Tier 1 Pro Tournament Tracker
+| Command | Description |
+| :--- | :--- |
+| `/pro_start` | Subscribe this chat to automatic Tier 1 match scorecards |
+| `/pro_stop` | Unsubscribe from Tier 1 alerts |
+| `/pro_latest` | Render and send the latest Tier 1 match immediately |
+| `/tournaments` | List current Tier 1 tournaments from Liquipedia |
+| `/filter_team <name>` | Filter matches by team (e.g. `/filter_team Liquid`) |
+| `/filter_tournament <name>` | Filter matches by tournament (e.g. `/filter_tournament BLAST`) |
+| `/filters` | View active team and tournament filters |
+| `/clear_filters` | Reset all filters |
 
-### Personal Tracker
-- `/test` — Render and send your latest personal match
-- `/monitor` — Start automatic personal match tracking
-- `/stop_monitor` — Stop personal match alerts
+### Personal Match Tracker
+| Command | Description |
+| :--- | :--- |
+| `/test` | Render and send your latest personal match |
+| `/monitor` | Start automatic personal match tracking |
+| `/stop_monitor` | Stop personal match alerts |
 
 ---
 
@@ -42,27 +68,36 @@ A Telegram bot that tracks **Tier 1 Dota 2 tournament matches** (via Liquipedia 
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/<your-username>/d2-tb.git
-   cd d2-tb
+   git clone https://github.com/Al1Nad1/dota2-telegram-bot.git
+   cd dota2-telegram-bot
    ```
 
-2. **Create your `.env` file**
+2. **Configure environment variables**
    ```bash
    cp .env.example .env
    ```
-   Edit `.env` and set:
-   - `TELEGRAM_BOT_TOKEN` (from [@BotFather](https://t.me/BotFather))
-   - `TARGET_PLAYER_ID` (your Dota 2 Friend ID / Steam32 ID, optional if you only want pro matches)
+   Edit `.env` and fill in:
+   - `TELEGRAM_BOT_TOKEN` — Create a bot via [@BotFather](https://t.me/BotFather)
+   - `TARGET_PLAYER_ID` — Your Dota 2 Friend ID / Steam32 ID *(optional if only using Pro Tracker)*
 
-3. **Create an empty `state.json` and run with Docker Compose**
+3. **Create `state.json` and start the container**
    ```bash
    touch state.json
    docker compose up -d --build
    ```
 
-4. **Useful Docker commands**
-   - View logs: `docker compose logs -f`
-   - Stop bot: `docker compose down`
+4. **Manage the bot**
+   ```bash
+   docker compose logs -f   # View live logs
+   docker compose down      # Stop the bot
+   ```
+
+### Updating to New Releases
+When new features are pushed to this repository:
+```bash
+git pull origin main
+docker compose up -d --build
+```
 
 ---
 
@@ -77,6 +112,14 @@ cp .env.example .env
 # Edit .env with your token and player ID
 python bot.py
 ```
+
+---
+
+## Roadmap
+
+- [ ] Track multiple personal Steam32 IDs via Telegram commands
+- [ ] Live Bo3/Bo5 series score tracking on pro match cards
+- [ ] Optional hero/item stat comparison overlays
 
 ## License
 
