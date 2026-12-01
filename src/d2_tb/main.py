@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from telegram.ext import Application, CommandHandler
+from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, filters
 from d2_tb.config import Config, logger
 from d2_tb.clients.opendota import OpenDotaClient
 from d2_tb.rendering.scorecard import ScorecardRenderer
@@ -39,6 +39,10 @@ async def run_bot() -> None:
     application.add_handler(CommandHandler("test", handlers.personal_test))
     application.add_handler(CommandHandler("monitor", handlers.start_monitoring))
     application.add_handler(CommandHandler("stop_monitor", handlers.stop_monitoring))
+
+    # Bilingual ReplyKeyboard & Inline Filter callbacks
+    application.add_handler(CallbackQueryHandler(handlers.handle_callback))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handlers.handle_text))
 
     # Background 60s polling jobs
     application.job_queue.run_repeating(jobs.check_pro_matches, interval=Config.PRO_POLL_INTERVAL, first=15)

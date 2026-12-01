@@ -47,10 +47,10 @@ class BackgroundJobs:
                 continue
             try:
                 photo = await self.renderer.render_match(details)
-                caption = build_pro_caption(details)
                 for cid in chat_ids:
                     photo.seek(0)
-                    await context.bot.send_photo(chat_id=cid, photo=photo, caption=caption)
+                    lang = self.state.get_chat_lang(cid)
+                    await context.bot.send_photo(chat_id=cid, photo=photo, caption=build_pro_caption(details, lang))
                 self.state.mark_pro_match_processed(mid)
             except Exception as e:
                 logger.error(f"Error rendering/sending pro match {mid}: {e}")
@@ -79,8 +79,8 @@ class BackgroundJobs:
             if details:
                 pid = int(Config.PLAYER_ID)
                 photo = await self.renderer.render_match(details, highlight_player_id=pid)
-                caption = build_personal_caption(details, pid)
                 for cid in chat_ids:
                     photo.seek(0)
-                    await context.bot.send_photo(chat_id=cid, photo=photo, caption=caption)
+                    lang = self.state.get_chat_lang(cid)
+                    await context.bot.send_photo(chat_id=cid, photo=photo, caption=build_personal_caption(details, pid, lang))
                 self.state.set_personal_last_match_id(match_id)

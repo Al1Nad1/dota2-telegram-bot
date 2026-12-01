@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from d2_tb.storage.state import StateManager
 from d2_tb.clients.opendota import OpenDotaClient
 from d2_tb.bot.handlers import build_pro_caption, build_personal_caption
+from d2_tb.bot.i18n import match_button_action, build_main_keyboard
 
 
 class TestStateManager(unittest.TestCase):
@@ -35,6 +36,30 @@ class TestStateManager(unittest.TestCase):
             self.assertEqual(sm.get_filters()["tournaments"], ["BLAST"])
             sm.clear_filters()
             self.assertEqual(sm.get_filters(), {"tournaments": [], "teams": []})
+
+    def test_chat_language_persistence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "state.json")
+            sm = StateManager(path=path)
+            self.assertEqual(sm.get_chat_lang(777), "en")
+            sm.set_chat_lang(777, "fa")
+            sm2 = StateManager(path=path)
+            self.assertEqual(sm2.get_chat_lang(777), "fa")
+
+
+class TestBilingualMenu(unittest.TestCase):
+    def test_button_action_mapping(self):
+        self.assertEqual(match_button_action("🏆 Latest Pro Match"), "pro_latest")
+        self.assertEqual(match_button_action("🏆 آخرین بازی پرو"), "pro_latest")
+        self.assertEqual(match_button_action("🌐 فارسی / English"), "lang_switch")
+        self.assertEqual(match_button_action("random text"), "")
+
+    def test_keyboard_rows(self):
+        kb_en = build_main_keyboard("en")
+        kb_fa = build_main_keyboard("fa")
+        self.assertEqual(len(kb_en.keyboard), 5)
+        self.assertEqual(len(kb_fa.keyboard), 5)
+        self.assertEqual(len(kb_fa.keyboard[0]), 2)
 
 
 class TestCaptions(unittest.TestCase):

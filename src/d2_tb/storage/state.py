@@ -20,6 +20,7 @@ class StateManager:
             },
             "personal_chat_ids": [],
             "personal_last_match_id": None,
+            "chat_languages": {},
         }
         self.load()
 
@@ -36,6 +37,7 @@ class StateManager:
                     self.data.setdefault("pro_chat_ids", [])
                     self.data.setdefault("processed_pro_matches", [])
                     self.data.setdefault("personal_chat_ids", [])
+                    self.data.setdefault("chat_languages", {})
             except Exception:
                 pass
 
@@ -107,4 +109,11 @@ class StateManager:
 
     def set_personal_last_match_id(self, match_id: int) -> None:
         self.data["personal_last_match_id"] = int(match_id)
+        self.save()
+
+    def get_chat_lang(self, chat_id: int) -> str:
+        return self.data.get("chat_languages", {}).get(str(chat_id), "en")
+
+    def set_chat_lang(self, chat_id: int, lang: str) -> None:
+        self.data.setdefault("chat_languages", {})[str(chat_id)] = lang if lang in ("en", "fa") else "en"
         self.save()
