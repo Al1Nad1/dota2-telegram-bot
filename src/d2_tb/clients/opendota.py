@@ -23,16 +23,23 @@ class OpenDotaClient:
         }
         self._leagues_cache: Dict[int, Dict[str, Any]] = {}
         self._leagues_cache_time: float = 0.0
+        self._session: Optional[aiohttp.ClientSession] = None
+
+    async def _get_session(self) -> aiohttp.ClientSession:
+        if self._session is None or self._session.closed:
+            connector = aiohttp.TCPConnector(ssl=False, limit=10)
+            self._session = aiohttp.ClientSession(connector=connector, headers=self.headers)
+        return self._session
 
     async def _get_json(self, path: str, timeout_sec: int = 30) -> Any:
         url = f"{self.BASE_URL}{path}"
         try:
+            session = await self._get_session()
             timeout = aiohttp.ClientTimeout(total=timeout_sec)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(url, headers=self.headers, ssl=False) as resp:
-                    if resp.status == 200:
-                        return await resp.json()
-                    logger.warning(f"OpenDota {path} returned HTTP {resp.status}")
+            async with session.get(url, timeout=timeout) as resp:
+                if resp.status == 200:
+                    return await resp.json()
+                logger.warning(f"OpenDota {path} returned HTTP {resp.status}")
         except Exception as e:
             logger.error(f"OpenDota request error ({path}): {e}")
         return None

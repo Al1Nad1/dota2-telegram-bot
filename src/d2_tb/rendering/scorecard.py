@@ -48,6 +48,10 @@ class ScorecardRenderer:
     async def _get_browser(self):
         if self._browser and self._browser.is_connected():
             return self._browser
+
+    async def warmup(self) -> None:
+        """Pre-launches Chromium on bot startup so first render is instant."""
+        await self._get_browser()
         self._playwright = await async_playwright().start()
         launch_args = ["--no-sandbox", "--disable-dev-shm-usage"]
         try:
@@ -59,6 +63,10 @@ class ScorecardRenderer:
                 headless=True, args=launch_args
             )
         return self._browser
+
+    async def warmup(self) -> None:
+        """Pre-launches Chromium on bot startup so first render is instant."""
+        await self._get_browser()
 
     def _build_buildings(self, match_data: Dict[str, Any]) -> List[Dict[str, Any]]:
         buildings: List[Dict[str, Any]] = []
@@ -193,13 +201,13 @@ class ScorecardRenderer:
         tmp_html.write_text(html, encoding="utf-8")
 
         browser = await self._get_browser()
-        page = await browser.new_page(viewport={"width": 1280, "height": 740}, device_scale_factor=2)
+        page = await browser.new_page(viewport={"width": 1280, "height": 740}, device_scale_factor=1.5)
         try:
             await page.goto(tmp_html.resolve().as_uri(), wait_until="load")
-            png_bytes = await page.screenshot(type="png")
+            img_bytes = await page.screenshot(type="jpeg", quality=92)
         finally:
             await page.close()
 
-        buf = io.BytesIO(png_bytes)
+        buf = io.BytesIO(img_bytes)
         buf.seek(0)
         return buf

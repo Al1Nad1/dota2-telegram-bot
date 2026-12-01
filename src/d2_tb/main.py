@@ -48,6 +48,7 @@ async def run_bot() -> None:
     application.job_queue.run_repeating(jobs.check_pro_matches, interval=Config.PRO_POLL_INTERVAL, first=15)
     application.job_queue.run_repeating(jobs.check_personal_matches, interval=Config.POLL_INTERVAL, first=20)
 
+    await renderer.warmup()
     await application.initialize()
     await application.start()
     await application.updater.start_polling()

@@ -1,3 +1,4 @@
+import json
 import os
 from io import BytesIO
 from pathlib import Path
@@ -27,13 +28,28 @@ class AssetManager:
         self._load_mappings()
 
     def _load_mappings(self) -> None:
-        logger.info("Loading hero & item asset mappings from OpenDota...")
+        heroes_cache = self.assets_dir / "heroes.json"
+        items_cache = self.assets_dir / "items.json"
+
+        # Load from local cache first for instant startup
+        if heroes_cache.exists() and items_cache.exists():
+            try:
+                self.hero_map = {int(k): v for k, v in json.loads(heroes_cache.read_text(encoding="utf-8")).items()}
+                self.item_map = {int(k): v for k, v in json.loads(items_cache.read_text(encoding="utf-8")).items()}
+                if self.hero_map and self.item_map:
+                    logger.info("Loaded hero & item mappings from local cache.")
+                    return
+            except Exception:
+                pass
+
+        logger.info("Fetching hero & item asset mappings from OpenDota...")
         try:
             r = requests.get(self.HERO_CONSTANTS_URL, timeout=20, verify=False)
             if r.status_code == 200:
                 for _, h_data in r.json().items():
                     short_name = h_data["name"].replace("npc_dota_hero_", "")
                     self.hero_map[h_data["id"]] = short_name
+                heroes_cache.write_text(json.dumps(self.hero_map), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to load hero mappings: {e}")
 
@@ -43,6 +59,7 @@ class AssetManager:
                 for i_name, i_data in r.json().items():
                     if i_data and "id" in i_data:
                         self.item_map[i_data["id"]] = i_name
+                items_cache.write_text(json.dumps(self.item_map), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to load item mappings: {e}")
 
