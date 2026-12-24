@@ -48,10 +48,6 @@ class ScorecardRenderer:
     async def _get_browser(self):
         if self._browser and self._browser.is_connected():
             return self._browser
-
-    async def warmup(self) -> None:
-        """Pre-launches Chromium on bot startup so first render is instant."""
-        await self._get_browser()
         self._playwright = await async_playwright().start()
         launch_args = ["--no-sandbox", "--disable-dev-shm-usage"]
         try:
@@ -67,6 +63,15 @@ class ScorecardRenderer:
     async def warmup(self) -> None:
         """Pre-launches Chromium on bot startup so first render is instant."""
         await self._get_browser()
+
+    async def close(self) -> None:
+        """Closes persistent Playwright browser & instance."""
+        if self._browser:
+            await self._browser.close()
+            self._browser = None
+        if self._playwright:
+            await self._playwright.stop()
+            self._playwright = None
 
     def _build_buildings(self, match_data: Dict[str, Any]) -> List[Dict[str, Any]]:
         buildings: List[Dict[str, Any]] = []

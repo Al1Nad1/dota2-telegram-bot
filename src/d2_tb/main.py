@@ -63,6 +63,8 @@ async def run_bot() -> None:
         await application.updater.stop()
         await application.stop()
         await application.shutdown()
+        await renderer.close()
+        await opendota.close()
 
 
 def main() -> None:

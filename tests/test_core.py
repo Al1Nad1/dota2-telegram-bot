@@ -10,6 +10,7 @@ from d2_tb.storage.state import StateManager
 from d2_tb.clients.opendota import OpenDotaClient
 from d2_tb.bot.handlers import build_pro_caption, build_personal_caption
 from d2_tb.bot.i18n import match_button_action, build_main_keyboard
+from d2_tb.rendering.scorecard import ScorecardRenderer
 
 
 class TestStateManager(unittest.TestCase):
@@ -60,6 +61,14 @@ class TestBilingualMenu(unittest.TestCase):
         self.assertEqual(len(kb_en.keyboard), 5)
         self.assertEqual(len(kb_fa.keyboard), 5)
         self.assertEqual(len(kb_fa.keyboard[0]), 2)
+
+
+class TestRendererLifecycle(unittest.TestCase):
+    def test_get_browser_method_defined_properly(self):
+        import inspect
+        src = inspect.getsource(ScorecardRenderer._get_browser)
+        self.assertIn("async_playwright", src)
+        self.assertIn("chromium.launch", src)
 
 
 class TestCaptions(unittest.TestCase):

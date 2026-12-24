@@ -25,14 +25,15 @@ class AssetManager:
         os.makedirs(self.assets_dir / "heroes", exist_ok=True)
         os.makedirs(self.assets_dir / "items", exist_ok=True)
 
+        self._refreshed = False
         self._load_mappings()
 
-    def _load_mappings(self) -> None:
+    def _load_mappings(self, force_refresh: bool = False) -> None:
         heroes_cache = self.assets_dir / "heroes.json"
         items_cache = self.assets_dir / "items.json"
 
         # Load from local cache first for instant startup
-        if heroes_cache.exists() and items_cache.exists():
+        if not force_refresh and heroes_cache.exists() and items_cache.exists():
             try:
                 self.hero_map = {int(k): v for k, v in json.loads(heroes_cache.read_text(encoding="utf-8")).items()}
                 self.item_map = {int(k): v for k, v in json.loads(items_cache.read_text(encoding="utf-8")).items()}
@@ -41,6 +42,8 @@ class AssetManager:
                     return
             except Exception:
                 pass
+
+        self._refreshed = True
 
         logger.info("Fetching hero & item asset mappings from OpenDota...")
         try:
@@ -64,6 +67,8 @@ class AssetManager:
             logger.warning(f"Failed to load item mappings: {e}")
 
     def get_hero_path(self, hero_id: int) -> str:
+        if hero_id and hero_id not in self.hero_map and not self._refreshed:
+            self._load_mappings(force_refresh=True)
         hero_name = self.hero_map.get(hero_id, "unknown")
         file_path = self.assets_dir / "heroes" / f"{hero_name}.png"
         if not file_path.exists():
@@ -74,6 +79,8 @@ class AssetManager:
     def get_item_path(self, item_id: int) -> str:
         if not item_id or item_id == 0:
             return ""
+        if item_id not in self.item_map and not self._refreshed:
+            self._load_mappings(force_refresh=True)
         item_name = self.item_map.get(item_id, "recipe")
         file_path = self.assets_dir / "items" / f"{item_name}.png"
         if not file_path.exists():
@@ -94,4 +101,9 @@ class AssetManager:
             logger.warning(f"Asset download failed ({r.status_code}): {url}")
         except Exception as e:
             logger.warning(f"Asset download error ({url}): {e}")
-        return Image.new("RGB", (64, 36), color=(20, 20, 20))
+        placeholder = Image.new("RGB", (64, 36), color=(20, 20, 20))
+        try:
+            placeholder.save(path)
+        except Exception:
+            pass
+        return placeholder

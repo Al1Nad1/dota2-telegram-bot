@@ -31,6 +31,11 @@ class OpenDotaClient:
             self._session = aiohttp.ClientSession(connector=connector, headers=self.headers)
         return self._session
 
+    async def close(self) -> None:
+        if self._session and not self._session.closed:
+            await self._session.close()
+            self._session = None
+
     async def _get_json(self, path: str, timeout_sec: int = 30) -> Any:
         url = f"{self.BASE_URL}{path}"
         try:
