@@ -26,6 +26,10 @@ class AssetManager:
         os.makedirs(self.assets_dir / "items", exist_ok=True)
 
         self._refreshed = False
+        self._http = requests.Session()
+        self._http.headers.update({
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+        })
         self._load_mappings()
 
     def _load_mappings(self, force_refresh: bool = False) -> None:
@@ -90,10 +94,7 @@ class AssetManager:
 
     def _download_and_save(self, url: str, path: str) -> Image.Image:
         try:
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
-            }
-            r = requests.get(url, headers=headers, timeout=20, verify=False)
+            r = self._http.get(url, timeout=8, verify=False)
             if r.status_code == 200:
                 img = Image.open(BytesIO(r.content))
                 img.save(path)

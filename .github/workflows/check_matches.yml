@@ -8,7 +8,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -30,8 +30,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: pw-chromium-${{ hashFiles('requirements.txt') }}
 
-      - name: Install Playwright Chromium
-        run: playwright install chromium --with-deps
+      - name: Download Playwright Chromium (cache miss)
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: playwright install chromium
+
+      - name: Install Chromium OS dependencies
+        run: playwright install-deps chromium
 
       - name: Restore bot state & hero/item assets
         uses: actions/cache@v4

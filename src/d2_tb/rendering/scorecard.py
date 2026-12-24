@@ -208,7 +208,10 @@ class ScorecardRenderer:
         browser = await self._get_browser()
         page = await browser.new_page(viewport={"width": 1280, "height": 740}, device_scale_factor=1.5)
         try:
-            await page.goto(tmp_html.resolve().as_uri(), wait_until="load")
+            try:
+                await page.goto(tmp_html.resolve().as_uri(), wait_until="load", timeout=15000)
+            except Exception:
+                await page.goto(tmp_html.resolve().as_uri(), wait_until="domcontentloaded", timeout=10000)
             img_bytes = await page.screenshot(type="jpeg", quality=92)
         finally:
             await page.close()
